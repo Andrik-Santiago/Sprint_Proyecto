@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NovaTech - Sprints Interactivos</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#2dd4bf; --accent-2:#60a5fa;
+      --glass: rgba(255,255,255,0.03);
+      --maxw:1100px;
+      font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:linear-gradient(180deg,#071025 0%, #081226 60%); color:#e6eef6;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .app{
+      max-width:var(--maxw); margin:28px auto; display:grid; grid-template-columns:280px 1fr; gap:20px;
+      padding:22px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
+      box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+    }
+
+    /* Sidebar */
+    .sidebar { background:var(--card); border-radius:10px; padding:18px; min-height:420px; }
+    .brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .logo{
+      width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:#04263b;
+      box-shadow:0 6px 18px rgba(10,20,30,0.5);
+    }
+    .brand h1{font-size:16px;margin:0}
+    .muted{color:var(--muted); font-size:13px}
+
+    .sprint-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .sprint-btn{
+      background:transparent;color:inherit;border:1px solid rgba(255,255,255,0.03); padding:10px 12px;border-radius:8px;
+      text-align:left; cursor:pointer; transition: all .15s;
+    }
+    .sprint-btn:hover{transform:translateY(-3px); box-shadow:0 6px 20px rgba(2,6,23,0.6)}
+    .sprint-btn.active{background:linear-gradient(90deg, rgba(45,212,191,0.08), rgba(96,165,250,0.06)); border-color: rgba(100,180,220,0.12)}
+
+    .searchbox{margin-top:16px; display:flex; gap:8px; align-items:center}
+    .searchbox input{
+      flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03); background:var(--glass); color:inherit;
+    }
+    .tag-cloud{margin-top:16px; display:flex; flex-wrap:wrap; gap:8px}
+    .tag{padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:13px;cursor:pointer}
+    .tag:hover{background:rgba(255,255,255,0.05)}
+
+    /* Content card */
+    .content{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:10px;padding:20px; min-height:420px; box-shadow: 0 8px 26px rgba(2,6,23,0.5);
+    }
+    .content h2{margin-top:0}
+    .meta{color:var(--muted); font-size:13px; margin-bottom:12px}
+    .section{margin-top:14px;padding:14px;border-radius:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)}
+    .section h3{margin:0 0 8px 0}
+    .keywords{display:flex;gap:8px;flex-wrap:wrap}
+    .keyword{background:rgba(10,20,30,0.6); padding:6px 8px;border-radius:6px;font-size:13px;color:var(--accent)}
+
+    .controls{display:flex;gap:12px;align-items:center; margin-bottom:12px}
+    .btn{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.03); background:transparent;color:inherit;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#04263b; border:none}
+    .btn.ghost{background:transparent}
+
+    /* Responsive */
+    @media (max-width:880px){
+      .app{grid-template-columns:1fr; padding:12px}
+      .sidebar{order:2}
+      .content{order:1}
+    }
+
+    /* small helpers */
+    ul{margin:8px 0 0 18px}
+    code{background:#081226;padding:2px 6px;border-radius:6px;color:var(--accent-2)}
+    footer{margin-top:16px;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Aplicación Sprints NovaTech">
+    <aside class="sidebar" aria-label="Navegación de sprints">
+      <div class="brand" aria-hidden="false">
+        <div class="logo">N</div>
+        <div>
+          <h1>NovaTech</h1>
+          <div class="muted">Sprints interactivos</div>
+        </div>
+      </div>
+
+      <div class="searchbox" role="search" aria-label="Buscar en sprints">
+        <input id="globalSearch" placeholder="Buscar palabras o conceptos..." aria-label="Buscar" />
+        <button class="btn" id="clearSearch" title="Limpiar búsqueda">✕</button>
+      </div>
+
+      <nav class="sprint-list" aria-label="Lista de sprints" id="sprintList">
+        <!-- Botones generados por JS -->
+      </nav>
+
+      <div style="margin-top:12px" class="muted">Palabras clave</div>
+      <div class="tag-cloud" id="tagCloud" aria-hidden="false"></div>
+
+      <footer>
+        <div style="margin-top:12px">Proyecto: NovaTech Solutions</div>
+        <div class="muted">Documento fuente: ProyectoFinal.pdf</div>
+      </footer>
+    </aside>
+
+    <main class="content" id="mainContent" tabindex="0">
+      <!-- Contenido dinámico -->
+      <div class="controls">
+        <button class="btn primary" id="homeBtn">Inicio</button>
+        <button class="btn" id="printBtn">Imprimir/Guardar PDF</button>
+        <div style="flex:1"></div>
+        <div class="muted" id="currentSprintLabel">Sprint 1</div>
+      </div>
+
+      <article id="contentCard">
+        <h2 id="title">Sprint 1 – Introducción</h2>
+        <div class="meta" id="meta">Contenido general del sprint</div>
+
+        <section class="section" id="descSection" aria-labelledby="descHeading">
+          <h3 id="descHeading">Descripción general</h3>
+          <p id="description"></p>
+        </section>
+
+        <section class="section" id="conceptsSection" aria-labelledby="conceptsHeading">
+          <h3 id="conceptsHeading">Conceptos clave</h3>
+          <div id="conceptsList"></div>
+        </section>
+
+        <section class="section" id="infoSection" aria-labelledby="infoHeading">
+          <h3 id="infoHeading">Información relevante</h3>
+          <div id="infoContent"></div>
+        </section>
+
+        <section class="section" id="appsSection" aria-labelledby="appsHeading">
+          <h3 id="appsHeading">Aplicaciones y ejemplos</h3>
+          <div id="appsContent"></div>
+        </section>
+
+        <section class="section" id="conclusionSection" aria-labelledby="conclusionHeading">
+          <h3 id="conclusionHeading">Conclusiones</h3>
+          <div id="conclusionContent"></div>
+        </section>
+
+      </article>
+    </main>
+  </div>
+
+  <script>
+    // ====== Datos extraídos/resumidos del PDF (puedes editar) ======
+    const sprints = [
+      {
+        id: 1,
+        title: "Sprint 1 – Conceptos preliminares de la innovación",
+        meta: "Fundamentos, tipos, modelos y objetivos de la innovación tecnológica.",
+        description: "Análisis de la importancia de la innovación tecnológica en organizaciones. Se define innovación como la introducción o uso de tecnología nueva o significativamente mejorada en productos, procesos, servicios o modelos de negocio para generar valor.",
+        concepts: [
+          {term:"Innovación tecnológica",desc:"Introducción o uso de tecnología nueva o significativamente mejorada."},
+          {term:"Tipos de innovación",desc:"Incremental, modular, arquitectural, radical y disruptiva."},
+          {term:"Modelos de innovación",desc:"Lineal, interactivo, open innovation, Lean Startup, TOE."},
+          {term:"Objetivos",desc:"Mejorar eficiencia, crear nuevas líneas de negocio, fortalecer ventaja competitiva."}
+        ],
+        info: [
+          "Para NovaTech se recomienda aprovechar activos tecnológicos existentes y orientarlos hacia nuevo valor.",
+          "Recomendaciones: diagnóstico interno, priorización, seleccionar modelo de innovación y crear pipeline de innovación (ideación→MVP→test→lanzamiento).",
+          "Medición: métricas de innovación (tiempo al mercado, ideas prototipadas, % ingresos por productos nuevos)."
+        ],
+        apps: [
+          "Prototipos rápidos con enfoque Lean Startup.",
+          "Integración de IA para mejorar decisiones y automatizar procesos.",
+          "Uso de plataformas de datos para análisis y escalado."
+        ],
+        conclusion: "La innovación es sistémica: requiere estrategia, estructura, recursos, cultura y tecnología. Para NovaTech es esencial alinear prioridades con objetivos de negocio y medir resultados."
+      },
+      {
+        id: 2,
+        title: "Sprint 2 – Herramientas tecnológicas en la organización",
+        meta: "Descripción de Big Data, ERP, Machine Learning, CRM, IoT y herramientas de plataforma.",
+        description: "Revisión de herramientas clave que permiten digitalizar y potenciar los procesos de la empresa: Big Data, ERP, ML, CRM e IoT, así como prácticas DevOps y plataformas de colaboración.",
+        concepts: [
+          {term:"Big Data",desc:"Procesamiento y análisis de grandes volúmenes de datos para descubrir patrones."},
+          {term:"ERP",desc:"Sistemas que integran áreas principales de la empresa (finanzas, inventario, RRHH)."},
+          {term:"Machine Learning",desc:"Sistemas que aprenden a partir de datos para hacer predicciones."},
+          {term:"CRM",desc:"Gestión de relaciones con clientes."},
+          {term:"IoT",desc:"Conexión de dispositivos físicos para recopilar y enviar datos."}
+        ],
+        info: [
+          "Big Data permite segmentar clientes y optimizar procesos mediante análisis predictivo.",
+          "Un ERP unifica información y automatiza procesos internos, reduciendo errores.",
+          "ML puede automatizar soporte (chatbots), predecir fallas y recomendar features.",
+          "CRM mejora seguimiento y retención de clientes.",
+          "IoT posibilita monitoreo en tiempo real y mantenimiento predictivo."
+        ],
+        apps: [
+          "Dashboards de clientes y rendimiento (Power BI, Tableau).",
+          "Pipelines CI/CD para despliegues continuos (DevOps).",
+          "Integración CRM↔ERP para trazabilidad de proyectos."
+        ],
+        conclusion: "Las herramientas tecnológicas actúan como pilares para la innovación cuando se integran con procesos y cultura. Machine Learning destaca por su potencial transformador."
+      },
+      {
+        id: 3,
+        title: "Sprint 3 – Cultura digital y economía del conocimiento",
+        meta: "Lineamientos TIC, cultura digital y su relación con la Economía del Conocimiento.",
+        description: "Análisis de la Estrategia Digital Nacional y propuestas para fortalecer la cultura digital: digitalización de procesos, plataforma de colaboración y capacitación continua.",
+        concepts: [
+          {term:"Cultura digital",desc:"Hábitos, herramientas y prácticas que permiten trabajo colaborativo y adopción tecnológica."},
+          {term:"Economía del conocimiento",desc:"Modelo productivo basado en la generación y gestión del conocimiento."},
+          {term:"EDN",desc:"Estrategia Digital Nacional (marco público para la transformación digital en México)."}
+        ],
+        info: [
+          "Propuestas: digitalizar procesos con ERP/CRM, crear 'Digital Workspace', y programas de formación (campus digital y hackathons).",
+          "Beneficios esperados: reducción de tiempos operativos, aumento de productividad, mejores decisiones basadas en datos.",
+          "Conexión con EDN: alinear lineamientos internos con políticas públicas para aprovechar incentivos y formación."
+        ],
+        apps: [
+          "Campus de formación interna con seguimiento y certificación.",
+          "Wikis y repositorios para compartir conocimiento.",
+          "Tableros colaborativos que fomenten la comunicación digital."
+        ],
+        conclusion: "La cultura digital y la economía del conocimiento son claves para la sostenibilidad de la innovación; deben combinar formación, herramientas y gobernanza."
+      },
+      {
+        id: 4,
+        title: "Sprint 4 – Administración tecnológica e innovación",
+        meta: "Propuestas de mejora: automatización, control de procesos, IA y ciberseguridad.",
+        description: "Diagnóstico y acciones tecnológicas para resolver problemas de eficiencia: RPA, BPM, chatbots y SGSI para fortalecer ciberseguridad.",
+        concepts: [
+          {term:"RPA",desc:"Automatización robótica de procesos para tareas repetitivas."},
+          {term:"BPM",desc:"Gestión de procesos de negocio para controlar y monitorear workflows."},
+          {term:"SGSI",desc:"Sistema de gestión de seguridad de la información para proteger datos."},
+          {term:"IA aplicada",desc:"Chatbots y sistemas predictivos para optimizar soporte y mantenimiento."}
+        ],
+        info: [
+          "Acciones: implementar RPA para reducir carga manual, BPM para visibilidad, IA para soporte y SGSI para proteger información.",
+          "Herramientas sugeridas: UiPath, Bizagi, Dialogflow, soluciones ERP y dashboards.",
+          "Impacto esperado: reducción significativa de tiempos, menos errores y mejora en KPIs operativos."
+        ],
+        apps: [
+          "Scripts RPA para generación automática de reportes.",
+          "Panel de control con KPIs en tiempo real para gestión ejecutiva.",
+          "Políticas y herramientas de ciberseguridad como parte del SGSI."
+        ],
+        conclusion: "Las mejoras tecnológicas propuestas proveen un camino claro para modernizar NovaTech: automatización, control y seguridad combinados con IA ofrecen mejoras medibles."
+      }
+    ];
+
+    // ====== App logic ======
+    const sprintListEl = document.getElementById('sprintList');
+    const tagCloudEl = document.getElementById('tagCloud');
+    const searchInput = document.getElementById('globalSearch');
+    const clearSearchBtn = document.getElementById('clearSearch');
+    const homeBtn = document.getElementById('homeBtn');
+    const printBtn = document.getElementById('printBtn');
+    const currentSprintLabel = document.getElementById('currentSprintLabel');
+
+    // render sprint buttons
+    function renderSprintButtons(){
+      sprintListEl.innerHTML = '';
+      sprints.forEach(s => {
+        const btn = document.createElement('button');
+        btn.className = 'sprint-btn' + (s.id===1?' active':'');
+        btn.innerText = `Sprint ${s.id} — ${s.title.replace(/^Sprint \d+ – /,'')}`;
+        btn.onclick = ()=> showSprint(s.id);
+        btn.setAttribute('data-id', s.id);
+        btn.setAttribute('aria-label', `Abrir ${s.title}`);
+        sprintListEl.appendChild(btn);
+      });
+    }
+
+    // collect unique tags from data
+    function collectTags(){
+      const tags = new Set();
+      sprints.forEach(s => {
+        s.concepts.forEach(c => tags.add(c.term));
+        s.apps.forEach(a => tags.add(a.split(' ')[0])); // quick extraction
+      });
+      return Array.from(tags).sort();
+    }
+
+    // render tag cloud
+    function renderTags(){
+      const tags = collectTags();
+      tagCloudEl.innerHTML = '';
+      tags.forEach(tag => {
+        const el = document.createElement('div');
+        el.className = 'tag';
+        el.innerText = tag;
+        el.onclick = ()=> filterByTag(tag);
+        tagCloudEl.appendChild(el);
+      });
+    }
+
+    // show sprint content
+    function showSprint(id){
+      const s = sprints.find(x=>x.id===id);
+      if(!s) return;
+      // update active button
+      document.querySelectorAll('.sprint-btn').forEach(b=> b.classList.remove('active'));
+      const btn = document.querySelector(`.sprint-btn[data-id='${id}']`);
+      if(btn) btn.classList.add('active');
+
+      currentSprintLabel.innerText = `Sprint ${s.id}`;
+      document.getElementById('title').innerText = s.title;
+      document.getElementById('meta').innerText = s.meta;
+      document.getElementById('description').innerText = s.description;
+
+      // concepts
+      const conceptsEl = document.getElementById('conceptsList');
+      conceptsEl.innerHTML = '';
+      const ul = document.createElement('ul');
+      s.concepts.forEach(c=>{
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${c.term}:</strong> ${c.desc}`;
+        ul.appendChild(li);
+      });
+      conceptsEl.appendChild(ul);
+
+      // info
+      const infoEl = document.getElementById('infoContent'); infoEl.innerHTML = '';
+      s.info.forEach(p=>{
+        const pEl = document.createElement('p'); pEl.innerText = p;
+        infoEl.appendChild(pEl);
+      });
+
+      // apps
+      const appsEl = document.getElementById('appsContent'); appsEl.innerHTML = '';
+      const ul2=document.createElement('ul');
+      s.apps.forEach(a=>{
+        const li=document.createElement('li'); li.innerText=a; ul2.appendChild(li);
+      });
+      appsEl.appendChild(ul2);
+
+      // conclusions
+      document.getElementById('conclusionContent').innerText = s.conclusion;
+
+      // focus content for accessibility
+      document.getElementById('mainContent').focus();
+    }
+
+    // search
+    function doSearch(q){
+      q=q.trim().toLowerCase();
+      if(!q){ // reset
+        renderSprintButtons();
+        renderTags();
+        showSprint(1);
+        return;
+      }
+      // filter sprints that contain q in title, meta, desc, concepts or apps
+      const results = sprints.filter(s => {
+        const hay = (s.title + ' ' + s.meta + ' ' + s.description + ' ' + s.concepts.map(c=>c.term+' '+c.desc).join(' ') + ' ' + s.info.join(' ') + ' ' + s.apps.join(' ')).toLowerCase();
+        return hay.includes(q);
+      });
+      // show hits in sidebar
+      sprintListEl.innerHTML = '';
+      if(results.length===0){
+        const p = document.createElement('div'); p.className='muted'; p.innerText='No se encontraron resultados.';
+        sprintListEl.appendChild(p);
+      } else {
+        results.forEach(s => {
+          const btn = document.createElement('button');
+          btn.className = 'sprint-btn';
+          btn.innerText = `Sprint ${s.id} — ${s.title.replace(/^Sprint \d+ – /,'')}`;
+          btn.onclick = ()=> showSprint(s.id);
+          sprintListEl.appendChild(btn);
+        });
+      }
+
+      // show first matched sprint
+      if(results[0]) showSprint(results[0].id);
+    }
+
+    // tag filter
+    function filterByTag(tag){
+      const q = tag.toLowerCase();
+      doSearch(q);
+      searchInput.value = tag;
+    }
+
+    // initialize
+    document.addEventListener('DOMContentLoaded', ()=>{
+      renderSprintButtons();
+      renderTags();
+      showSprint(1);
+
+      // events
+      searchInput.addEventListener('input', ()=> {
+        if(searchInput.value.trim()==='') { doSearch(''); return; }
+        // debounce small
+        clearTimeout(window._searchTO);
+        window._searchTO = setTimeout(()=> doSearch(searchInput.value), 250);
+      });
+      clearSearchBtn.addEventListener('click', ()=> {
+        searchInput.value=''; doSearch('');
+      });
+      homeBtn.addEventListener('click', ()=> { searchInput.value=''; doSearch(''); });
+      printBtn.addEventListener('click', ()=> window.print());
+    });
+
+    // keyboard accessibility: navigate sprints with 1-4
+    document.addEventListener('keydown', (e)=>{
+      if(e.key>='1' && e.key<='4'){
+        const id = parseInt(e.key,10);
+        showSprint(id);
+      }
+      if(e.key==='/' && document.activeElement !== searchInput){
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+  </script>
+</body>
+</html>
